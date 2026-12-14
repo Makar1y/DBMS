@@ -1,11 +1,4 @@
 #!/bin/sh
-# Kompiliuoja ECPG programą.
-#
-# Naudojimas:
-#   ./build.sh
-#
-# Jei reikia, galima nurodyti:
-#   ECPG=/path/to/ecpg CC=gcc PG_INCLUDEDIR=... PG_LIBDIR=... ./build.sh
 
 set -eu
 

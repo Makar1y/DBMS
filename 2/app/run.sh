@@ -1,18 +1,4 @@
 #!/bin/sh
-# paleidžia automobilių nuomos programą
-#
-# Numatytoji MIF aplinka:
-#   PGHOST=pgsql2.mif
-#   PGDATABASE=studentu
-#   PGUSER=masi2289
-#
-# Slaptažodį galima nurodyti:
-#   PGPASSWORD=... ./run.sh
-#   DB_PASSWORD=... ./run.sh
-#   DB_PASSFILE=/kelias/iki/slaptazodzio ./run.sh
-#
-# Jei norite naudoti kitą DB:
-#   PGHOST=... PGDATABASE=... PGUSER=... ./run.sh
 
 set -eu
 
