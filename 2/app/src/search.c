@@ -1,5 +1,10 @@
 #include <stdio.h>
 
+#include "common.h"
+#include "catalog.h"
+#include "search.h"
+#include "db.h"
+
 EXEC SQL INCLUDE sqlca;
 
 EXEC SQL BEGIN DECLARE SECTION;
@@ -15,25 +20,21 @@ char srch_car_category[8];
 char srch_car_price[32];
 EXEC SQL END DECLARE SECTION;
 
-#include "common.h"
-#include "catalog.h"
-#include "search.h"
-#include "db.h"
 
-void search_available_cars(void)
+void search_available_cars()
 {
     int found = 0;
 
     if (!list_locations()) {
         return;
     }
-    if (!read_int("Pasirinkite vietos ID: ", &srch_location_id)) {
+    if (!read_int("Choose location ID: ", &srch_location_id)) {
         return;
     }
-    if (!read_datetime("Nuo (YYYY-MM-DD HH:MI): ", srch_start_in, sizeof(srch_start_in))) {
+    if (!read_datetime("From (YYYY-MM-DD hh:mm): ", srch_start_in, sizeof(srch_start_in))) {
         return;
     }
-    if (!read_datetime("Iki (YYYY-MM-DD HH:MI): ", srch_end_in, sizeof(srch_end_in))) {
+    if (!read_datetime("To (YYYY-MM-DD hh:mm): ", srch_end_in, sizeof(srch_end_in))) {
         return;
     }
 
@@ -67,9 +68,9 @@ void search_available_cars(void)
         return;
     }
 
-    print_header("Laisvi automobiliai pasirinktoje vietoje");
+    print_header("Available cars in choosen location");
     printf("%-5s %-14s %-14s %-14s %-8s %-10s\n",
-           "ID", "Valst. nr.", "Markė", "Modelis", "Kat.", "Kaina/km");
+           "ID", "Reg. nr.", "Brand", "Model", "Category", "Price/km");
 
     for (;;) {
         EXEC SQL FETCH cur_search
@@ -92,7 +93,7 @@ void search_available_cars(void)
 
     EXEC SQL CLOSE cur_search;
     if (!found) {
-        printf("(laisvų automobilių pagal šią vietą ir laikotarpį nerasta)\n");
+        printf("(Available cars for this location and time not found)\n");
     }
 }
 

@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <stdlib.h>
+// #include <stdlib.h>
 #include <string.h>
 #include <locale.h>
 
@@ -8,21 +8,21 @@
 #include "search.h"
 #include "reservation.h"
 
-static void print_menu(void)
+static void print_menu()
 {
     printf("\n");
     printf("==============================================\n");
-    printf(" Automobilių nuomos sistema\n");
+    printf("               Car sharing system             \n");
     printf("==============================================\n");
-    printf(" 1. Ieškoti laisvų automobilių\n");
-    printf(" 2. Sukurti rezervaciją\n");
-    printf(" 3. Atšaukti rezervaciją\n");
-    printf(" 4. Ištrinti atšauktą rezervaciją\n");
-    printf(" 0. Baigti darbą\n");
+    printf(" 1. Search available cars \n");
+    printf(" 2. Create reservation \n");
+    printf(" 3. Cancel reservation \n");
+    printf(" 4. Delete canceled reservation \n");
+    printf(" 0. Exit \n");
     printf("----------------------------------------------\n");
 }
 
-int main(void)
+int main()
 {
     char choice[16];
 
@@ -34,7 +34,7 @@ int main(void)
 
     for (;;) {
         print_menu();
-        if (!read_line("Pasirinkimas: ", choice, sizeof(choice))) {
+        if (!read_line("Enter operation: ", choice, sizeof(choice))) {
             break;
         }
 
@@ -49,7 +49,7 @@ int main(void)
         } else if (strcmp(choice, "4") == 0) {
             delete_cancelled_reservation();
         } else {
-            printf("Neteisingas pasirinkimas.\n");
+            printf("Cant recognize %s as one of operations.\n", choice);
         }
     }
 

@@ -1,6 +1,11 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "common.h"
+#include "catalog.h"
+#include "reservation.h"
+#include "db.h"
+
 EXEC SQL INCLUDE sqlca;
 
 EXEC SQL BEGIN DECLARE SECTION;
@@ -13,32 +18,28 @@ char res_start_in[32];
 char res_end_in[32];
 EXEC SQL END DECLARE SECTION;
 
-#include "common.h"
-#include "catalog.h"
-#include "reservation.h"
-#include "db.h"
 
-void create_reservation(void)
+void create_reservation()
 {
     if (!list_clients()) {
         return;
     }
-    if (!read_int("Pasirinkite kliento ID: ", &res_client_id)) {
+    if (!read_int("Choose client ID: ", &res_client_id)) {
         return;
     }
 
     if (!list_cars()) {
         return;
     }
-    if (!read_int("Pasirinkite automobilio ID: ", &res_car_id)) {
+    if (!read_int("Choose car ID: ", &res_car_id)) {
         return;
     }
 
-    if (!read_datetime("Rezervacijos pradžia (YYYY-MM-DD HH:MI): ",
+    if (!read_datetime("Reserve from (YYYY-MM-DD hh:mm): ",
                        res_start_in, sizeof(res_start_in))) {
         return;
     }
-    if (!read_datetime("Rezervacijos pabaiga (YYYY-MM-DD HH:MI): ",
+    if (!read_datetime("Reserve to (YYYY-MM-DD hh:mm): ",
                        res_end_in, sizeof(res_end_in))) {
         return;
     }
@@ -49,18 +50,18 @@ void create_reservation(void)
         WHERE id = :res_car_id;
 
     if (sqlca.sqlcode == 100) {
-        printf("Automobilis su ID %d nerastas.\n", res_car_id);
+        printf("Car with ID %d not found.\n", res_car_id);
         return;
     }
     if (!sql_ok("SELECT car.status")) {
         return;
     }
     if (strcmp(res_car_status, "available") != 0) {
-        printf("Automobilis nėra laisvas (būsena: %s).\n", res_car_status);
+        printf("Car not available (status: %s).\n", res_car_status);
         return;
     }
 
-    EXEC SQL COMMIT;  /* uždaro ankstesnę (read-only) transakciją */
+    EXEC SQL COMMIT;  /* Close previous (read-only) transaction */
     EXEC SQL BEGIN WORK;
     if (!sql_ok("BEGIN WORK")) {
         return;
@@ -100,23 +101,23 @@ void create_reservation(void)
         return;
     }
 
-    printf("Rezervacija sėkmingai sukurta. Rezervacijos ID = %d\n",
+    printf("Reservation successfully created. Reservation ID = %d\n",
            res_new_reservation_id);
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Rezervacijos atšaukimas                                          */
-/*    Transakcija: UPDATE reservation + perskaičiuoti car.status.      */
+/* 3. Reservation canceling                                        */
+/*    Transaction: UPDATE reservation + update car.status.      */
 /* ------------------------------------------------------------------ */
 
-void cancel_reservation(void)
+void cancel_reservation()
 {
     long affected;
 
     if (!list_active_reservations()) {
         return;
     }
-    if (!read_int("Pasirinkite atšaukiamos rezervacijos ID: ",
+    if (!read_int("Choose reservation to cancel ID: ",
                   &res_reservation_id)) {
         return;
     }
@@ -128,14 +129,14 @@ void cancel_reservation(void)
           AND status = 'active';
 
     if (sqlca.sqlcode == 100) {
-        printf("Aktyvi rezervacija su ID %d nerasta.\n", res_reservation_id);
+        printf("Active reservation with ID %d not found.\n", res_reservation_id);
         return;
     }
     if (!sql_ok("SELECT reservation.car_id")) {
         return;
     }
 
-    EXEC SQL COMMIT;  /* uždaro ankstesnę (read-only) transakciją */
+    EXEC SQL COMMIT;  /* Close previous (read-only) transaction */
     EXEC SQL BEGIN WORK;
     if (!sql_ok("BEGIN WORK")) {
         return;
@@ -154,7 +155,7 @@ void cancel_reservation(void)
     affected = (long)sqlca.sqlerrd[2];
     if (affected == 0) {
         EXEC SQL ROLLBACK;
-        printf("Rezervacija nebuvo atnaujinta.\n");
+        printf("Reservation not updated.\n");
         return;
     }
 
@@ -180,21 +181,21 @@ void cancel_reservation(void)
         return;
     }
 
-    printf("Rezervacija ID %d atšaukta.\n", res_reservation_id);
+    printf("Reservation ID %d canceled.\n", res_reservation_id);
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. Atšauktos rezervacijos trynimas                                  */
+/* 4. Canceled reservation deletion                                 */
 /* ------------------------------------------------------------------ */
 
-void delete_cancelled_reservation(void)
+void delete_cancelled_reservation()
 {
     long affected;
 
     if (!list_cancelled_reservations()) {
         return;
     }
-    if (!read_int("Pasirinkite trinamos atšauktos rezervacijos ID: ",
+    if (!read_int("Choose canceled reservation for deletion ID: ",
                   &res_reservation_id)) {
         return;
     }
@@ -211,7 +212,7 @@ void delete_cancelled_reservation(void)
     affected = (long)sqlca.sqlerrd[2];
     if (affected == 0) {
         EXEC SQL COMMIT;
-        printf("Atšaukta rezervacija su ID %d nerasta.\n", res_reservation_id);
+        printf("Canceled reservation with %d not found.\n", res_reservation_id);
         return;
     }
 
@@ -220,6 +221,6 @@ void delete_cancelled_reservation(void)
         return;
     }
 
-    printf("Atšaukta rezervacija ID %d ištrinta.\n", res_reservation_id);
+    printf("Canceled reservation with ID %d deleted.\n", res_reservation_id);
 }
 

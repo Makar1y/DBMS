@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+
+#include "db.h"
 
 EXEC SQL INCLUDE sqlca;
 
@@ -9,12 +9,10 @@ char db_name[64];
 char db_user[64];
 EXEC SQL END DECLARE SECTION;
 
-#include "db.h"
-
 int sql_ok(const char *context)
 {
     if (sqlca.sqlcode < 0) {
-        fprintf(stderr, "\nSQL klaida (%s): %s\n",
+        fprintf(stderr, "\nSQL error (%s): %s\n",
                 context, sqlca.sqlerrm.sqlerrmc);
         return 0;
     }
@@ -22,17 +20,11 @@ int sql_ok(const char *context)
 }
 
 
-int connect_db(void)
+int connect_db()
 {
-    const char *env;
+    snprintf(db_name, sizeof(db_name), "%s", PGDB);
 
-    env = getenv("PGDATABASE");
-    snprintf(db_name, sizeof(db_name), "%s",
-             (env != NULL && env[0] != '\0') ? env : "studentu");
-
-    env = getenv("PGUSER");
-    snprintf(db_user, sizeof(db_user), "%s",
-             (env != NULL && env[0] != '\0') ? env : "masi2289");
+    snprintf(db_user, sizeof(db_user), "%s", PGUSER);
 
     EXEC SQL CONNECT TO :db_name USER :db_user;
     if (!sql_ok("CONNECT")) {
@@ -45,15 +37,14 @@ int connect_db(void)
         return 0;
     }
 
-    /* ECPG dirba su implicitine transakcija. Daugiasakiniams
-       veiksmams prieš BEGIN WORK uždarome ankstesnę transakciją. */
+    /* Transactions */
     EXEC SQL SET AUTOCOMMIT TO OFF;
 
     return 1;
 }
 
 
-void disconnect_db(void)
+void disconnect_db()
 {
     EXEC SQL COMMIT;
     EXEC SQL DISCONNECT ALL;

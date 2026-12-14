@@ -1,5 +1,9 @@
 #include <stdio.h>
 
+#include "common.h"
+#include "catalog.h"
+#include "db.h"
+
 EXEC SQL INCLUDE sqlca;
 
 EXEC SQL BEGIN DECLARE SECTION;
@@ -25,16 +29,13 @@ char start_out[32];
 char end_out[32];
 EXEC SQL END DECLARE SECTION;
 
-#include "common.h"
-#include "catalog.h"
-#include "db.h"
 
-int list_locations(void)
+int list_locations()
 {
     int found = 0;
 
-    print_header("Stovėjimo vietos");
-    printf("%-5s %-30s %-20s\n", "ID", "Pavadinimas", "Miestas");
+    print_header("Locations");
+    printf("%-5s %-30s %-20s\n", "ID", "Name", "City");
 
     EXEC SQL DECLARE cur_locations CURSOR FOR
         SELECT id, name, city
@@ -65,18 +66,18 @@ int list_locations(void)
 
     EXEC SQL CLOSE cur_locations;
     if (!found) {
-        printf("(nėra duomenų)\n");
+        printf("(No data)\n");
     }
     return 1;
 }
 
-int list_clients(void)
+int list_clients()
 {
     int found = 0;
 
-    print_header("Klientai");
+    print_header("Clients");
     printf("%-5s %-18s %-18s %-32s\n",
-           "ID", "Vardas", "Pavardė", "El. paštas");
+           "ID", "Name", "Surname", "Email");
 
     EXEC SQL DECLARE cur_clients CURSOR FOR
         SELECT id, name, surname, email
@@ -107,18 +108,18 @@ int list_clients(void)
 
     EXEC SQL CLOSE cur_clients;
     if (!found) {
-        printf("(nėra duomenų)\n");
+        printf("(No data)\n");
     }
     return 1;
 }
 
-int list_cars(void)
+int list_cars()
 {
     int found = 0;
 
-    print_header("Automobiliai");
+    print_header("Cars");
     printf("%-5s %-14s %-14s %-14s %-8s %-12s\n",
-           "ID", "Valst. nr.", "Markė", "Modelis", "Kat.", "Būsena");
+           "ID", "Reg. nr.", "Brand", "Model", "Category.", "Status");
 
     EXEC SQL DECLARE cur_cars CURSOR FOR
         SELECT id, registration_nr, brand, model, required_category, status
@@ -151,25 +152,25 @@ int list_cars(void)
 
     EXEC SQL CLOSE cur_cars;
     if (!found) {
-        printf("(nėra duomenų)\n");
+        printf("(No data)\n");
     }
     return 1;
 }
 
-int list_active_reservations(void)
+int list_active_reservations()
 {
     int found = 0;
 
-    print_header("Aktyvios rezervacijos");
+    print_header("Active reservations");
     printf("%-5s %-22s %-14s %-16s %-16s\n",
-           "ID", "Klientas", "Automobilis", "Nuo", "Iki");
+           "ID", "Client", "Car", "From", "To");
 
     EXEC SQL DECLARE cur_active CURSOR FOR
         SELECT r.id,
                c.name || ' ' || c.surname,
                ca.registration_nr,
-               to_char(r.start_time, 'YYYY-MM-DD HH24:MI'),
-               to_char(r.end_time,   'YYYY-MM-DD HH24:MI')
+               to_char(r.start_time, 'YYYY-MM-DD hh:mm'),
+               to_char(r.end_time,   'YYYY-MM-DD hh:mm')
         FROM reservation r
         JOIN client c  ON c.id = r.client_id
         JOIN car ca    ON ca.id = r.car_id
@@ -202,18 +203,18 @@ int list_active_reservations(void)
 
     EXEC SQL CLOSE cur_active;
     if (!found) {
-        printf("(nėra aktyvių rezervacijų)\n");
+        printf("(no active reservations)\n");
     }
     return 1;
 }
 
-int list_cancelled_reservations(void)
+int list_cancelled_reservations()
 {
     int found = 0;
 
-    print_header("Atšauktos rezervacijos");
+    print_header("Canceled reservations");
     printf("%-5s %-22s %-14s %-16s %-16s\n",
-           "ID", "Klientas", "Automobilis", "Nuo", "Iki");
+           "ID", "Client", "Car", "From", "To");
 
     EXEC SQL DECLARE cur_cancelled CURSOR FOR
         SELECT r.id,
@@ -253,7 +254,7 @@ int list_cancelled_reservations(void)
 
     EXEC SQL CLOSE cur_cancelled;
     if (!found) {
-        printf("(nėra atšauktų rezervacijų)\n");
+        printf("(no canceled reservations)\n");
     }
     return 1;
 }

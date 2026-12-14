@@ -23,8 +23,6 @@ if [ ! -x car_rental ] || [ -n "$(find src -type f \( -name '*.c' -o -name '*.h'
 fi
 
 export PGHOST="${PGHOST:-pgsql2.mif}"
-export PGDATABASE="${PGDATABASE:-studentu}"
-export PGUSER="${PGUSER:-masi2289}"
 
 if [ -z "${PGPASSWORD:-}" ]; then
     if [ -n "${DB_PASSWORD:-}" ]; then
