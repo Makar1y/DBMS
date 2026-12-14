@@ -18,3 +18,11 @@ Reliacine schema - [PNG](docs/relational-schema.png) | [Drawio](docs/relational-
 - [08_tests_triggers.sql](sql/08_tests_triggers.sql) — trigerių testai
 - [09_tests_views.sql](sql/09_tests_views.sql) — virtualiųjų lentelių testai
 - [10_drop.sql](sql/10_drop.sql) — objektų ištrynimas
+
+## 3 d
+
+C + ECPG programa: [app/README.md](app/README.md)
+
+- [app/src/](app/src/) — programos išeities kodas (C + `EXEC SQL`, keli failai)
+- [app/build.sh](app/build.sh) — kompiliavimas
+- [app/run.sh](app/run.sh) — paleidimas
