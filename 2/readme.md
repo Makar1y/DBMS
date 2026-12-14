@@ -21,7 +21,7 @@ Reliacine schema - [PNG](docs/relational-schema.png) | [Drawio](docs/relational-
 
 ## 3 d
 
-C + ECPG programa: [app/README.md](app/README.md)
+C + ECPG programa:
 
 - [app/src/](app/src/) — programos išeities kodas (C + `EXEC SQL`, keli failai)
 - [app/build.sh](app/build.sh) — kompiliavimas
