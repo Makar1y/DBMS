@@ -169,8 +169,8 @@ int list_active_reservations()
         SELECT r.id,
                c.name || ' ' || c.surname,
                ca.registration_nr,
-               to_char(r.start_time, 'YYYY-MM-DD hh:mm'),
-               to_char(r.end_time,   'YYYY-MM-DD hh:mm')
+               to_char(r.start_time, 'YYYY-MM-DD HH24:MI'),
+               to_char(r.end_time,   'YYYY-MM-DD HH24:MI')
         FROM reservation r
         JOIN client c  ON c.id = r.client_id
         JOIN car ca    ON ca.id = r.car_id
