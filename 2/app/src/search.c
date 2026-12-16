@@ -49,7 +49,7 @@ void search_available_cars()
         JOIN car_location cl ON cl.car_id = c.id
         JOIN location l      ON l.id = cl.location_id
         WHERE l.id = :srch_location_id
-          AND c.status = 'available'
+          AND c.status IN ('available', 'reserved')
           AND cl.from_time <= CAST(:srch_start_in AS timestamp)
           AND (cl.to_time IS NULL OR
                cl.to_time > CAST(:srch_start_in AS timestamp))

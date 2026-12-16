@@ -56,8 +56,9 @@ void create_reservation()
     if (!sql_ok("SELECT car.status")) {
         return;
     }
-    if (strcmp(res_car_status, "available") != 0) {
-        printf("Car not available (status: %s).\n", res_car_status);
+    if (strcmp(res_car_status, "maintenance") == 0 ||
+        strcmp(res_car_status, "retired") == 0) {
+        printf("Car is not operational (status: %s).\n", res_car_status);
         return;
     }
 
@@ -87,9 +88,21 @@ void create_reservation()
         return;
     }
 
+    
     EXEC SQL UPDATE car
-        SET status = 'reserved'
-        WHERE id = :res_car_id;
+        SET status = CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM reservation r
+                WHERE r.car_id = :res_car_id
+                  AND r.status = 'active'
+                  AND LOCALTIMESTAMP >= r.start_time
+                  AND LOCALTIMESTAMP < r.end_time
+            ) THEN 'reserved'
+            ELSE 'available'
+        END
+        WHERE id = :res_car_id
+          AND status IN ('available', 'reserved');
 
     if (!sql_ok("UPDATE car.status")) {
         EXEC SQL ROLLBACK;
@@ -166,10 +179,13 @@ void cancel_reservation()
                 FROM reservation r
                 WHERE r.car_id = :res_car_id
                   AND r.status = 'active'
+                  AND LOCALTIMESTAMP >= r.start_time
+                  AND LOCALTIMESTAMP < r.end_time
             ) THEN 'reserved'
             ELSE 'available'
         END
-        WHERE id = :res_car_id;
+        WHERE id = :res_car_id
+          AND status IN ('available', 'reserved');
 
     if (!sql_ok("UPDATE car.status after cancel")) {
         EXEC SQL ROLLBACK;
